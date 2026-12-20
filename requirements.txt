@@ -1,0 +1,8 @@
+pypdf
+sentence-transformers
+chromadb
+groq
+python-dotenv
+langchain 
+langchain-groq
+langchain-huggingface

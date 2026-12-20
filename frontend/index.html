@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RAGnarok</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      :root {
+        --mx: 50%;
+        --my: 50%;
+      }
+      body {
+        margin: 60px;
+        background:
+          radial-gradient(
+            circle at var(--mx) var(--my),
+            rgba(236, 72, 153, 0.16),
+            transparent 180px
+          ),
+          radial-gradient(circle at 15% 20%, #312e81 0, transparent 28%),
+          radial-gradient(circle at 85% 75%, #581c87 0, transparent 30%),
+          #050816;
+        display: flex;
+        justify-content: center;
+        height: 80vh;
+        cursor: crosshair;
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 180px;
+        height: 180px;
+        pointer-events: none;
+        transform: translate(calc(var(--mx) - 90px), calc(var(--my) - 90px));
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(34, 211, 238, 0.14) 0,
+          rgba(168, 85, 247, 0.08) 32%,
+          transparent 68%
+        );
+        transition: transform 0.08s linear;
+      }
+      .chat-container {
+        width: 100%;
+        max-width: 700px;
+        background: rgba(12, 18, 38, 0.94);
+        display: flex;
+        flex-direction: column;
+        border: 1px solid rgba(103, 232, 249, 0.28);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow:
+          0 0 30px rgba(34, 211, 238, 0.16),
+          0 0 70px rgba(168, 85, 247, 0.12),
+          0 18px 50px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(18px);
+      }
+      .header {
+        background: linear-gradient(100deg, #181b3a, #24143d);
+        color: #f8fafc;
+        padding: 18px 20px;
+        font-size: 1.25rem;
+        font-weight: bold;
+        letter-spacing: 0.2px;
+        border-bottom: 1px solid rgba(34, 211, 238, 0.22);
+        box-shadow: inset 0 -1px 18px rgba(168, 85, 247, 0.12);
+      }
+      .messages {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background:
+          linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+          linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.018) 1px,
+            transparent 1px
+          );
+        background-size: 24px 24px;
+      }
+      .msg {
+        max-width: 80%;
+        padding: 12px 16px;
+        border-radius: 14px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        border: 1px solid transparent;
+      }
+      .user {
+        background: linear-gradient(135deg, #2563eb, #9333ea);
+        color: #fff;
+        align-self: flex-end;
+        border-bottom-right-radius: 4px;
+        border-color: rgba(103, 232, 249, 0.38);
+        box-shadow:
+          0 0 16px rgba(147, 51, 234, 0.32),
+          0 8px 24px rgba(37, 99, 235, 0.18);
+      }
+      .assistant {
+        background: rgba(30, 41, 59, 0.88);
+        color: #e2e8f0;
+        align-self: flex-start;
+        border-bottom-left-radius: 4px;
+        border-color: rgba(34, 211, 238, 0.14);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      }
+      .input-area {
+        display: flex;
+        padding: 14px;
+        border-top: 1px solid rgba(103, 232, 249, 0.16);
+        gap: 10px;
+        background: rgba(7, 11, 27, 0.88);
+      }
+      input {
+        flex: 1;
+        padding: 12px;
+        background: rgba(15, 23, 42, 0.96);
+        color: #f8fafc;
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        border-radius: 8px;
+        font-size: 1rem;
+        outline: none;
+        caret-color: #22d3ee;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      input::placeholder {
+        color: #94a3b8;
+      }
+      input:focus {
+        border-color: #22d3ee;
+        box-shadow:
+          0 0 0 3px rgba(34, 211, 238, 0.1),
+          0 0 18px rgba(34, 211, 238, 0.18);
+      }
+      button {
+        background: linear-gradient(135deg, #06b6d4, #2563eb 48%, #9333ea);
+        color: #fff;
+        border: 1px solid rgba(103, 232, 249, 0.32);
+        padding: 0 20px;
+        border-radius: 8px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition:
+          transform 0.18s ease,
+          filter 0.18s ease,
+          box-shadow 0.18s ease;
+        box-shadow: 0 0 14px rgba(147, 51, 234, 0.22);
+      }
+      button:hover:not(:disabled) {
+        transform: translateY(-2px) scale(1.02);
+        filter: brightness(1.16) saturate(1.12);
+        box-shadow:
+          0 0 12px rgba(34, 211, 238, 0.38),
+          0 0 24px rgba(168, 85, 247, 0.28);
+      }
+      button:active:not(:disabled) {
+        transform: translateY(0) scale(0.97);
+      }
+      button:disabled {
+        background: #334155;
+        border-color: #475569;
+        cursor: not-allowed;
+      }
+      #clearBtn {
+        background: linear-gradient(135deg, #f43f5e, #a855f7);
+      }
+      .messages::-webkit-scrollbar {
+        width: 8px;
+      }
+      .messages::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .messages::-webkit-scrollbar-thumb {
+        background: linear-gradient(#22d3ee, #a855f7, #f43f5e);
+        border-radius: 8px;
+      }
+      .upload-area {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border-bottom: 1px solid rgba(103, 232, 249, 0.16);
+        background: rgba(7, 11, 27, 0.65);
+      }
+      .upload-area input[type="file"] {
+        min-width: 0;
+        padding: 8px;
+      }
+      #uploadStatus {
+        color: #cbd5e1;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="chat-container">
+      <div class="header">🤖 RAGnarok</div>
+      <div class="upload-area">
+        <input
+          type="file"
+          id="pdfFile"
+          accept=".pdf,application/pdf"
+          aria-label="Choose a PDF document"
+        />
+        <button id="uploadBtn" type="button" onclick="uploadPdf()">
+          Upload PDF
+        </button>
+        <span id="uploadStatus" role="status" aria-live="polite"></span>
+      </div>
+      <div class="messages" id="chatBox">
+        <div class="msg assistant">
+          Hi! Ask me any school doubt in Math, Science, History, or Coding.
+        </div>
+      </div>
+      <div class="input-area">
+        <input
+          type="text"
+          id="userInput"
+          placeholder="Type your question here..."
+          onkeypress="if (event.key === 'Enter') sendMessage();"
+        />
+        <button id="sendBtn" onclick="sendMessage()">Send</button>
+        <button id="clearBtn" onclick="clearChat()">Clear</button>
+      </div>
+    </div>
+
+    <script>
+      // Store full conversation history in the browser
+      let chatHistory = [];
+
+      document.addEventListener("pointermove", (event) => {
+        document.documentElement.style.setProperty(
+          "--mx",
+          `${event.clientX}px`,
+        );
+        document.documentElement.style.setProperty(
+          "--my",
+          `${event.clientY}px`,
+        );
+      });
+
+      function clearChat() {
+        chatHistory = [];
+        document.getElementById("chatBox").innerHTML =
+          '<div class="msg assistant">Hi! Ask me any school doubt in Math, Science, History, or Coding.</div>';
+        document.getElementById("userInput").value = "";
+        document.getElementById("userInput").focus();
+      }
+
+      function appendMessage(role, text) {
+        const chatBox = document.getElementById("chatBox");
+        const div = document.createElement("div");
+        div.className = `msg ${role}`;
+        div.textContent = text;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return div;
+      }
+
+      async function uploadPdf() {
+        const fileInput = document.getElementById("pdfFile");
+        const uploadBtn = document.getElementById("uploadBtn");
+        const uploadStatus = document.getElementById("uploadStatus");
+        const file = fileInput.files[0];
+
+        if (!file) {
+          uploadStatus.textContent = "Choose a PDF file first.";
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+        uploadBtn.disabled = true;
+        uploadStatus.textContent = "Uploading and indexing PDF...";
+
+        try {
+          const response = await fetch("http://localhost:8000/upload", {
+            method: "POST",
+            body: formData,
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.detail || "PDF upload failed.");
+          }
+          uploadStatus.textContent =
+            data.message || "PDF is ready for questions.";
+        } catch (error) {
+          uploadStatus.textContent = `Upload failed: ${error.message}`;
+        } finally {
+          uploadBtn.disabled = false;
+        }
+      }
+
+      async function sendMessage() {
+        const input = document.getElementById("userInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const question = input.value.trim();
+        if (!question) return;
+
+        // 1. Show user message & save to history
+        appendMessage("user", question);
+        chatHistory.push({ role: "user", content: question });
+        input.value = "";
+        sendBtn.disabled = true;
+
+        // 2. Show temporary "Thinking..." bubble
+        const loadingBubble = appendMessage("assistant", "Thinking...");
+
+        try {
+          // 3. Send conversation history to your FastAPI backend
+          const response = await fetch("http://localhost:8000/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: chatHistory }),
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.detail || "The chat request failed.");
+          }
+
+          // 4. Replace "Thinking..." with actual AI answer & save to history
+          loadingBubble.textContent = data.reply;
+          chatHistory.push({ role: "assistant", content: data.reply });
+        } catch (error) {
+          loadingBubble.textContent = `Error: ${error.message}`;
+        } finally {
+          sendBtn.disabled = false;
+          input.focus();
+        }
+      }
+    </script>
+  </body>
+</html>
