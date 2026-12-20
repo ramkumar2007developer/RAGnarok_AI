@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1120" viewBox="0 0 1600 1120" role="img" aria-labelledby="title description">
+  <title id="title">RAGnarok AI PDF ingestion and question-answering workflow</title>
+  <desc id="description">A PDF ingestion pipeline feeds one shared ChromaDB collection. Terminal and web chat both retrieve document context from it and use separate Groq models to generate answers.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#081326"/>
+      <stop offset="1" stop-color="#111433"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#67e8f9"/>
+    </marker>
+    <style>
+      .title { font: 700 38px system-ui, sans-serif; fill: #f8fafc; }
+      .subtitle { font: 400 17px system-ui, sans-serif; fill: #aab8cf; }
+      .section { font: 700 16px system-ui, sans-serif; fill: #67e8f9; letter-spacing: 1.6px; }
+      .laneTitle { font: 700 18px system-ui, sans-serif; fill: #f8fafc; }
+      .nodeTitle { font: 700 17px system-ui, sans-serif; fill: #f8fafc; }
+      .nodeText { font: 400 14px system-ui, sans-serif; fill: #cbd5e1; }
+      .small { font: 400 13px system-ui, sans-serif; fill: #9fb0c9; }
+      .card { fill: #111f37; stroke: #2b456b; stroke-width: 1.5; }
+      .cardAccent { fill: #14213c; stroke: #3b82f6; stroke-width: 1.5; }
+      .store { fill: #17213d; stroke: #a78bfa; stroke-width: 2; }
+      .line { fill: none; stroke: #67e8f9; stroke-width: 2.5; marker-end: url(#arrow); }
+      .dashed { fill: none; stroke: #a78bfa; stroke-width: 2; stroke-dasharray: 8 7; marker-end: url(#arrow); }
+      .divider { stroke: #263650; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1120" rx="26" fill="url(#background)"/>
+  <circle cx="1450" cy="90" r="180" fill="#7c3aed" opacity="0.08"/>
+  <circle cx="110" cy="1060" r="220" fill="#06b6d4" opacity="0.06"/>
+
+  <text x="64" y="76" class="title">RAGnarok AI</text>
+  <text x="66" y="108" class="subtitle">One PDF knowledge base, two ways to ask questions</text>
+
+  <text x="64" y="164" class="section">1  DOCUMENT INGESTION</text>
+  <text x="1536" y="164" class="small" text-anchor="end">Web uploads use the same ingestion function</text>
+
+  <rect x="64" y="188" width="250" height="132" rx="16" class="card"/>
+  <text x="88" y="222" class="nodeTitle">PDF source</text>
+  <text x="88" y="252" class="nodeText">Configured PDF in data/</text>
+  <text x="88" y="278" class="nodeText">or browser upload via /upload</text>
+
+  <path d="M314 254 H352" class="line"/>
+
+  <rect x="364" y="188" width="220" height="132" rx="16" class="cardAccent"/>
+  <text x="388" y="222" class="nodeTitle">run_ingestion()</text>
+  <text x="388" y="252" class="nodeText">Called by terminal command</text>
+  <text x="388" y="278" class="nodeText">or FastAPI upload endpoint</text>
+
+  <path d="M584 254 H622" class="line"/>
+
+  <rect x="634" y="188" width="240" height="132" rx="16" class="card"/>
+  <text x="658" y="222" class="nodeTitle">Extract and chunk</text>
+  <text x="658" y="252" class="nodeText">PyPDF extracts page text</text>
+  <text x="658" y="278" class="nodeText">500 characters, 50 overlap</text>
+
+  <path d="M874 254 H912" class="line"/>
+
+  <rect x="924" y="188" width="250" height="132" rx="16" class="card"/>
+  <text x="948" y="222" class="nodeTitle">Create embeddings</text>
+  <text x="948" y="252" class="nodeText">Hugging Face model</text>
+  <text x="948" y="278" class="nodeText">all-MiniLM-L6-v2</text>
+
+  <path d="M1174 254 H1212" class="line"/>
+
+  <rect x="1224" y="188" width="312" height="132" rx="16" class="store"/>
+  <text x="1248" y="222" class="nodeTitle">Shared ChromaDB</text>
+  <text x="1248" y="252" class="nodeText">Persistent vector collection</text>
+  <text x="1248" y="278" class="nodeText">chroma_db/</text>
+
+  <text x="64" y="382" class="section">2  QUESTION AND ANSWER</text>
+  <text x="1536" y="382" class="small" text-anchor="end">Both routes use the same embeddings and ChromaDB collection</text>
+
+  <rect x="64" y="410" width="1472" height="280" rx="20" fill="#0b172b" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="88" y="448" class="laneTitle">Terminal app</text>
+
+  <rect x="88" y="474" width="210" height="112" rx="14" class="card"/>
+  <text x="108" y="510" class="nodeTitle">Question</text>
+  <text x="108" y="540" class="nodeText">main.py prompt</text>
+
+  <path d="M298 530 H330" class="line"/>
+
+  <rect x="342" y="474" width="230" height="112" rx="14" class="cardAccent"/>
+  <text x="362" y="510" class="nodeTitle">ask_question()</text>
+  <text x="362" y="540" class="nodeText">Terminal RAG entry point</text>
+
+  <path d="M572 530 H604" class="line"/>
+
+  <rect x="616" y="474" width="320" height="112" rx="14" class="card"/>
+  <text x="636" y="510" class="nodeTitle">Retrieve context</text>
+  <text x="636" y="540" class="nodeText">Overview: all chunks in order</text>
+  <text x="636" y="562" class="nodeText">Specific question: top 5 chunks</text>
+
+  <path d="M936 530 H968" class="line"/>
+
+  <rect x="980" y="474" width="260" height="112" rx="14" class="cardAccent"/>
+  <text x="1000" y="510" class="nodeTitle">Groq generates answer</text>
+  <text x="1000" y="540" class="nodeText">openai/gpt-oss-20b</text>
+
+  <path d="M1240 530 H1272" class="line"/>
+
+  <rect x="1284" y="474" width="220" height="112" rx="14" class="card"/>
+  <text x="1304" y="510" class="nodeTitle">Terminal answer</text>
+  <text x="1304" y="540" class="nodeText">Context-grounded reply</text>
+
+  <line x1="88" y1="620" x2="1512" y2="620" class="divider"/>
+  <text x="88" y="658" class="small">The terminal prints retrieved chunks, then the LLM writes the final answer.</text>
+
+  <rect x="64" y="716" width="1472" height="330" rx="20" fill="#0b172b" stroke="#3b2f68" stroke-width="1.5"/>
+  <text x="88" y="754" class="laneTitle">Web app</text>
+
+  <rect x="88" y="782" width="190" height="116" rx="14" class="card"/>
+  <text x="108" y="818" class="nodeTitle">Browser UI</text>
+  <text x="108" y="848" class="nodeText">frontend/index.html</text>
+  <text x="108" y="870" class="nodeText">chat history</text>
+
+  <path d="M278 840 H305" class="line"/>
+
+  <rect x="317" y="782" width="208" height="116" rx="14" class="cardAccent"/>
+  <text x="337" y="818" class="nodeTitle">FastAPI /chat</text>
+  <text x="337" y="848" class="nodeText">latest user question</text>
+  <text x="337" y="870" class="nodeText">keeps full history</text>
+
+  <path d="M525 840 H552" class="line"/>
+
+  <rect x="564" y="782" width="240" height="116" rx="14" class="card"/>
+  <text x="584" y="818" class="nodeTitle">get_document_context()</text>
+  <text x="584" y="848" class="nodeText">all chunks or top 5</text>
+  <text x="584" y="870" class="nodeText">from shared ChromaDB</text>
+
+  <path d="M804 840 H831" class="line"/>
+
+  <rect x="843" y="782" width="250" height="116" rx="14" class="card"/>
+  <text x="863" y="818" class="nodeTitle">Tutor prompt</text>
+  <text x="863" y="848" class="nodeText">document context + history</text>
+  <text x="863" y="870" class="nodeText">plain-text answer rules</text>
+
+  <path d="M1093 840 H1120" class="line"/>
+
+  <rect x="1132" y="782" width="226" height="116" rx="14" class="cardAccent"/>
+  <text x="1152" y="818" class="nodeTitle">Groq generates</text>
+  <text x="1152" y="848" class="nodeText">openai/gpt-oss-120b</text>
+
+  <path d="M1358 840 H1385" class="line"/>
+
+  <rect x="1397" y="782" width="112" height="116" rx="14" class="card"/>
+  <text x="1410" y="818" class="nodeTitle">JSON</text>
+  <text x="1410" y="848" class="nodeText">reply</text>
+  <text x="1410" y="870" class="nodeText">to UI</text>
+
+  <path d="M1536 254 H1560 V430 H776 V470" class="dashed"/>
+  <path d="M1560 430 V730 H684 V778" class="dashed"/>
+  <text x="1380" y="714" class="small">same persistent collection</text>
+
+  <rect x="88" y="938" width="1421" height="60" rx="12" fill="#111f37" stroke="#263650"/>
+  <text x="112" y="974" class="nodeText">PDF upload: browser POST /upload -&gt; save to configured PDF_PATH -&gt; run_ingestion() -&gt; refresh shared ChromaDB</text>
+</svg>
